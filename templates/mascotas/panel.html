@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio · PetCare Digital{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Hola, {{ user.first_name|default:user.username }}</h1>
+<p class="text-muted">Esto es lo que viene en los próximos 30 días.</p>
+
+{% if total_mascotas == 0 %}
+  <div class="alert alert-info">Aún no ha registrado ninguna mascota. <a class="alert-link" href="{% url 'mascota_nueva' %}">Registre la primera</a>.</div>
+{% elif not recordatorios %}
+  <div class="alert alert-success">No tiene fechas pendientes en los próximos 30 días</div>
+{% else %}
+  <div class="list-group shadow-sm">
+    {% for r in recordatorios %}
+      <a href="{% url 'mascota_detalle' r.mascota.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if r.vencido %}list-group-item-danger{% endif %}">
+        <div>
+          <strong>{{ r.tipo }}</strong>: {{ r.detalle }} · {{ r.mascota.nombre }}
+          <div class="small">{{ r.fecha|date:"d/m/Y" }}{% if r.hora %} a las {{ r.hora|time:"H:i" }}{% endif %}</div>
+        </div>
+        {% if r.vencido %}<span class="badge text-bg-danger">Vencida</span>{% else %}<span class="badge text-bg-success">Próxima</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="d-flex flex-wrap gap-2 mt-4">
+  <a class="btn btn-success" href="{% url 'mascota_lista' %}">Ver mis mascotas</a>
+  <a class="btn btn-outline-success" href="{% url 'mascota_nueva' %}">Registrar mascota</a>
+  <a class="btn btn-outline-success" href="{% url 'citas' %}">Ver citas</a>
+</div>
+{% endblock %}

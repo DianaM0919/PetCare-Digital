@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Mis mascotas · PetCare Digital{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Mis mascotas</h1>
+  <a class="btn btn-success" href="{% url 'mascota_nueva' %}">Registrar mascota</a>
+</div>
+{% if not mascotas %}
+  <div class="alert alert-info">Aún no ha registrado ninguna mascota.</div>
+{% else %}
+  <div class="row g-3">
+    {% for m in mascotas %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card tarjeta-mascota h-100"><div class="card-body">
+          <h2 class="h5">{{ m.nombre }}</h2>
+          <p class="mb-3 text-muted">{{ m.get_especie_display }}{% if m.raza %} · {{ m.raza }}{% endif %} · {{ m.get_sexo_display }}</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-success btn-sm" href="{% url 'mascota_detalle' m.pk %}">Ver carné</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'mascota_editar' m.pk %}">Editar</a>
+            <a class="btn btn-outline-danger btn-sm" href="{% url 'mascota_eliminar' m.pk %}">Eliminar</a>
+          </div>
+        </div></div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

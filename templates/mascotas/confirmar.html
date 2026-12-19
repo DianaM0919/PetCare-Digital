@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Confirmar · PetCare Digital{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm"><div class="card-body p-4">
+      <h1 class="h4 mb-3">{{ pregunta }}</h1>
+      <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">{{ boton }}</button>
+        {% if cancelar_pk %}<a class="btn btn-outline-secondary" href="{% url cancelar cancelar_pk %}">No, volver</a>
+        {% else %}<a class="btn btn-outline-secondary" href="{% url cancelar %}">No, volver</a>{% endif %}
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
