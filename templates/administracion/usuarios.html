@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios · PetCare Digital{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Usuarios registrados</h1>
+<div class="table-responsive"><table class="table table-striped align-middle bg-white">
+  <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for u in usuarios %}
+    <tr>
+      <td>{{ u.first_name|default:"—" }}</td><td>{{ u.email|default:u.username }}</td>
+      <td>{% if u.is_staff %}Administrador{% else %}Usuario{% endif %}</td>
+      <td>{% if u.is_active %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-danger">Deshabilitado</span>{% endif %}</td>
+      <td class="text-end">
+        {% if u.pk != user.pk %}
+        <form method="post" action="{% url 'admin_usuario_alternar' u.pk %}">{% csrf_token %}
+          <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if u.is_active %}Deshabilitar{% else %}Habilitar{% endif %}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endblock %}

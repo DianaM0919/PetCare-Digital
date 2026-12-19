@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titulo %}Carné de {{ mascota.nombre }} · PetCare Digital{% endblock %}
+{% block contenido %}
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+      <h1 class="h3 mb-1">Carné de {{ mascota.nombre }}</h1>
+      <p class="mb-0 text-muted">
+        {{ mascota.get_especie_display }}{% if mascota.raza %} · {{ mascota.raza }}{% endif %} · {{ mascota.get_sexo_display }}
+        {% if mascota.fecha_nacimiento %} · Nació el {{ mascota.fecha_nacimiento|date:"d/m/Y" }}{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'mascota_editar' mascota.pk %}">Editar datos</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'mascota_lista' %}">Volver</a>
+    </div>
+  </div>
+</div></div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h4 mb-0">Vacunas</h2>
+  <a class="btn btn-success btn-sm" href="{% url 'vacuna_nueva' mascota.pk %}">Agregar vacuna</a>
+</div>
+{% if not vacunas %}
+  <div class="alert alert-secondary">Esta mascota aún no tiene vacunas registradas</div>
+{% else %}
+  <div class="table-responsive mb-4"><table class="table table-striped align-middle bg-white">
+    <thead><tr><th>Vacuna</th><th>Aplicada</th><th>Próxima dosis</th><th>Notas</th><th></th></tr></thead>
+    <tbody>
+    {% for v in vacunas %}
+      <tr>
+        <td>{{ v.nombre }}</td><td>{{ v.fecha_aplicacion|date:"d/m/Y" }}</td>
+        <td>{{ v.fecha_proxima|date:"d/m/Y"|default:"—" }}</td><td>{{ v.observaciones|default:"" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'vacuna_editar' v.pk %}">Editar</a>
+          <a class="btn btn-outline-danger btn-sm" href="{% url 'vacuna_eliminar' v.pk %}">Borrar</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h4 mb-0">Desparasitaciones</h2>
+  <a class="btn btn-success btn-sm" href="{% url 'desparasitacion_nueva' mascota.pk %}">Agregar desparasitación</a>
+</div>
+{% if not desparasitaciones %}
+  <div class="alert alert-secondary">Esta mascota aún no tiene desparasitaciones registradas</div>
+{% else %}
+  <div class="table-responsive mb-4"><table class="table table-striped align-middle bg-white">
+    <thead><tr><th>Tipo</th><th>Producto</th><th>Aplicada</th><th>Siguiente</th><th></th></tr></thead>
+    <tbody>
+    {% for d in desparasitaciones %}
+      <tr>
+        <td>{{ d.get_tipo_display }}</td><td>{{ d.producto }}</td><td>{{ d.fecha_aplicacion|date:"d/m/Y" }}</td>
+        <td>{{ d.fecha_proxima|date:"d/m/Y"|default:"—" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'desparasitacion_editar' d.pk %}">Editar</a>
+          <a class="btn btn-outline-danger btn-sm" href="{% url 'desparasitacion_eliminar' d.pk %}">Borrar</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h4 mb-0">Citas</h2>
+  <a class="btn btn-success btn-sm" href="{% url 'cita_nueva' mascota.pk %}">Programar cita</a>
+</div>
+{% if not citas %}
+  <div class="alert alert-secondary">Esta mascota no tiene citas</div>
+{% else %}
+  <ul class="list-group mb-4">
+    {% for c in citas %}
+      <li class="list-group-item d-flex justify-content-between"><span>{{ c.motivo }} · {{ c.fecha_hora|date:"d/m/Y H:i" }}</span><span class="badge text-bg-secondary">{{ c.get_estado_display }}</span></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

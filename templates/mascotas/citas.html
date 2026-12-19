@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Citas · PetCare Digital{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Citas veterinarias</h1>
+<p class="text-muted">Para programar una cita, abra el carné de la mascota y pulse «Programar cita».</p>
+
+{% if por_resolver %}
+<h2 class="h5 text-danger">Pasaron y siguen sin resolver</h2>
+<ul class="list-group mb-4">
+  {% for c in por_resolver %}
+    <li class="list-group-item list-group-item-danger d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span><strong>{{ c.mascota.nombre }}</strong>: {{ c.motivo }} · {{ c.fecha_hora|date:"d/m/Y H:i" }}</span>
+      <span class="d-flex gap-2">
+        <a class="btn btn-success btn-sm" href="{% url 'cita_completar' c.pk %}">Ya se realizó</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'cita_editar' c.pk %}">Reprogramar</a>
+        <a class="btn btn-outline-danger btn-sm" href="{% url 'cita_cancelar' c.pk %}">Cancelar</a>
+      </span>
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2 class="h5">Próximas</h2>
+{% if not proximas %}
+  <div class="alert alert-secondary">No tiene citas programadas</div>
+{% else %}
+<ul class="list-group mb-4">
+  {% for c in proximas %}
+    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span><strong>{{ c.mascota.nombre }}</strong>: {{ c.motivo }}{% if c.lugar %} · {{ c.lugar }}{% endif %} · {{ c.fecha_hora|date:"d/m/Y H:i" }}</span>
+      <span class="d-flex gap-2">
+        <a class="btn btn-success btn-sm" href="{% url 'cita_completar' c.pk %}">Ya se realizó</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'cita_editar' c.pk %}">Editar</a>
+        <a class="btn btn-outline-danger btn-sm" href="{% url 'cita_cancelar' c.pk %}">Cancelar</a>
+      </span>
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if historial %}
+<h2 class="h5">Historial</h2>
+<ul class="list-group">
+  {% for c in historial %}
+    <li class="list-group-item d-flex justify-content-between"><span>{{ c.mascota.nombre }}: {{ c.motivo }} · {{ c.fecha_hora|date:"d/m/Y H:i" }}</span><span class="badge text-bg-secondary">{{ c.get_estado_display }}</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
