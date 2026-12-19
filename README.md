@@ -1,99 +1,99 @@
 # PetCare Digital
 
-Aplicación web para llevar en un solo lugar los datos de un perro o un gato: su registro, el carné de vacunas y desparasitaciones y las citas con el veterinario. Está pensada sobre todo para personas adultas mayores del sur de Bogotá, así que busca tener pocas pantallas, letra grande y botones claros.
+Aplicación web para llevar el control de la salud de perros y gatos: carné de vacunas, desparasitaciones y citas con el veterinario. Está pensada para adultos mayores del sur de Bogotá, por eso usa letra grande y mensajes cortos.
 
-Es el proyecto productivo (Producto Mínimo Viable) de la etapa productiva del Técnico en Programación de Software del SENA, Centro de Comercio y Servicios, Regional Cauca.
+Proyecto de formación del programa Técnico en Programación de Software, SENA Regional Cauca (ficha 30336034).
 
-## Estado del proyecto
+**Autora:** Diana María Mancera Reinosa
 
-El proyecto está en desarrollo. Con el primer avance quedó hecho:
+## Estado
 
-- La definición del alcance, los requisitos y las 11 historias de usuario.
-- El diagrama de arquitectura.
-- El modelo de datos: diagrama entidad-relación, diccionario de datos y el script SQL de la base de datos, que ya se probó en MySQL 8.
+Segunda entrega del PMV (diciembre de 2026). Ya funciona:
 
-Falta programar la aplicación: inicio de sesión con roles, el CRUD de mascotas, el registro de vacunas, desparasitaciones y citas, y el panel de recordatorios.
-
-## Qué problema busca resolver
-
-Quien tiene una mascota debe acordarse de fechas de vacunas, desparasitaciones y citas. Casi siempre estos datos están en un carné de papel que se pierde o se daña, o en la memoria. Las aplicaciones que existen suelen funcionar como agendas y no son fáciles de usar para quien casi no usa tecnología. PetCare Digital reúne el historial de cada mascota y avisa qué fechas se acercan.
-
-## Qué incluye la primera versión
-
-- Registro de usuarios e inicio y cierre de sesión, con dos roles: usuario y administrador.
-- Registro, consulta, edición y eliminación de mascotas.
-- Registro de vacunas y desparasitaciones, con la fecha de la próxima dosis.
-- Carné digital con el historial de cada mascota.
-- Programación, edición y cancelación de citas veterinarias.
-- Panel con las fechas próximas y las vencidas.
-- Administración de usuarios para el rol de administrador.
-
-Quedan para una versión posterior el módulo para veterinarias, la sección para negocios de productos de mascotas, los avisos por correo o WhatsApp y la aplicación móvil.
+- Registro, inicio de sesión y cierre de sesión, con contraseñas guardadas con hash (PBKDF2 de Django).
+- Dos roles: usuario y administrador. Las rutas están protegidas y un usuario no puede ver las mascotas de otro.
+- Mascotas: crear, listar, editar y eliminar, con carné digital.
+- Vacunas y desparasitaciones: crear, editar y eliminar.
+- Citas: programar, editar, cancelar y marcar como realizada. Al marcarla se puede registrar la vacuna aplicada en la misma operación (transacción).
+- Panel de inicio con lo que vence en los próximos 30 días y lo que ya venció.
+- Administración de usuarios: el administrador puede habilitar o deshabilitar cuentas.
+- 25 pruebas automáticas.
 
 ## Tecnologías
 
-| Parte | Tecnología |
+| Parte | Herramienta |
 |---|---|
-| Interfaz | HTML5, CSS3 y Bootstrap |
-| Lógica del sistema | C# y ASP.NET Core Blazor |
-| Base de datos | MySQL |
-| Entorno de desarrollo | Visual Studio o Visual Studio Code |
-| Diseño de pantallas | Figma |
+| Lenguaje y framework | Python 3.10 o superior y Django 5.2 |
+| Base de datos | MySQL 8 |
+| Interfaz | HTML5, CSS3 y Bootstrap 5 |
 | Control de versiones | Git y GitHub |
-| Gestión del proyecto | Jira |
+| Diseño | Figma |
+| Gestión | Jira |
 
-## Estructura del repositorio
+## Estructura
 
 ```
-PetCare-Digital/
-├── database/
-│   └── petcare_digital_esquema.sql   Script que crea la base de datos
-├── .gitignore
-└── README.md
+petcare/        configuración del proyecto (settings, urls)
+cuentas/        registro, login y roles
+mascotas/       mascotas, vacunas, desparasitaciones, citas, panel y administración
+templates/      pantallas HTML
+database/       esquema.sql y datos_prueba.sql
 ```
 
-La carpeta con el código de la aplicación se agregará cuando empiece la programación.
+## Cómo ejecutarlo en Windows
 
-## Cómo crear la base de datos
+1. Instale Python 3.10 o superior desde python.org y marque «Add Python to PATH». Compruebe con `python --version`.
+2. Abra una terminal dentro de la carpeta del proyecto y cree el entorno virtual:
 
-Necesitas tener MySQL 8.0.16 o superior y MySQL Workbench (o phpMyAdmin).
+   ```
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-1. Descarga o clona este repositorio.
-2. Abre MySQL Workbench y entra a tu conexión local con tu usuario y contraseña.
-3. Ve a File, Open SQL Script y elige `database/petcare_digital_esquema.sql`.
-4. Pulsa el ícono del rayo para ejecutar todo el archivo.
-5. Actualiza el panel Schemas. Debe aparecer `petcare_digital` con seis tablas: `roles`, `usuarios`, `mascotas`, `vacunas`, `desparasitaciones` y `citas`.
+3. En MySQL Workbench cree la base vacía:
 
-El script se puede ejecutar más de una vez. Borra las tablas y las vuelve a crear, así que no lo corras sobre una base con datos que quieras conservar.
+   ```sql
+   CREATE DATABASE petcare_digital CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-## Cómo ejecutar la aplicación
+4. Copie `.env.example` con el nombre `.env` y escriba allí la contraseña de su MySQL y una SECRET_KEY propia.
+5. Cree las tablas y cargue los datos de prueba:
 
-Esta sección se completará cuando exista el código de la aplicación. Allí quedarán los requisitos (el SDK de .NET que se use), el comando para restaurar y arrancar el proyecto y la dirección local donde se abre.
+   ```
+   python manage.py migrate
+   ```
+
+   Luego ejecute `database/datos_prueba.sql` en Workbench (File > Open SQL Script, y el rayo para correrlo).
+6. Arranque el servidor y abra http://127.0.0.1:8000
+
+   ```
+   python manage.py runserver
+   ```
+
+### Usuarios de prueba
+
+Todos usan la contraseña `Prueba2026*` (solo sirven con los datos de prueba).
+
+| Correo | Rol |
+|---|---|
+| admin@petcare.test | Administrador |
+| maria@petcare.test | Usuario, con 2 mascotas |
+| carlos@petcare.test | Usuario, con 1 mascota |
+| bloqueado@petcare.test | Cuenta deshabilitada |
+
+## Pruebas
+
+```
+python manage.py test
+```
+
+Para correrlas sin MySQL, con una base temporal de SQLite: en `.env` ponga `DB_ENGINE=sqlite`.
+
+## Base de datos
+
+`python manage.py migrate` crea las tablas. `database/esquema.sql` trae el mismo diseño en SQL para consultarlo o usarlo directamente (instrucciones al inicio del archivo). `database/petcare_digital_esquema.sql` es el primer borrador del modelo, que se conserva como historial.
 
 ## Variables de entorno
 
-Los datos de conexión a la base no se suben al repositorio. Cuando la aplicación exista, se incluirá un archivo `.env.example` con esta forma, y cada persona crea su propio `.env` con sus valores:
-
-```
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=petcare_digital
-DB_USER=
-DB_PASSWORD=
-```
-
-El archivo `.env` debe estar listado en `.gitignore` para que Git lo ignore.
-
-## Ramas y commits
-
-- `main`: la versión estable que se entrega.
-- `dev`: la rama donde se integra el trabajo.
-- `feature/nombre-de-la-funcion`: una rama por cada función, por ejemplo `feature/login` o `feature/mascotas`.
-
-Los mensajes de commit son cortos y dicen qué cambió, por ejemplo: "Agrega el formulario de registro de mascotas".
-
-## Autoría y seguimiento
-
-- Aprendiz: Diana María Mancera Reinosa, ficha 30336034.
-- Instructor técnico y de seguimiento: Ing. James Arles Ruiz Medina.
-- Programa: Técnico en Programación de Software, SENA, Centro de Comercio y Servicios, Regional Cauca.
+Están descritas en `.env.example`. El archivo `.env` real nunca se sube al repositorio.
