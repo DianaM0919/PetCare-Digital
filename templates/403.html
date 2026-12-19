@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Sin permiso · PetCare Digital{% endblock %}
+{% block contenido %}
+<div class="alert alert-danger"><h1 class="h4">{{ exception|default:"No tiene permiso para acceder a esta página" }}</h1></div>
+<a class="btn btn-success" href="{% url 'panel' %}">Volver al inicio</a>
+{% endblock %}
